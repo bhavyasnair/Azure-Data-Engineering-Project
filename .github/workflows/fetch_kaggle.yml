@@ -1,0 +1,30 @@
+name: Download Kaggle Dataset
+on:
+  workflow_dispatch:
+
+jobs:
+  fetch-data:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python & Kaggle CLI
+        run: pip install kaggle
+
+      - name: Download Dataset
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          mkdir -p data
+          kaggle datasets download -d ukveteran/adventure-works -p data --unzip
+
+      - name: Commit and Push to Repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add data/
+          git commit -m "Add Kaggle dataset via Actions"
+          git push
